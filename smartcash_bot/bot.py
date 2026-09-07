@@ -36,6 +36,9 @@ class TradingBot:
             try:
                 df = data.fetch_history(symbol, self.cfg.lookback_days,
                                         self.cfg.interval)
+                currency = self.cfg.currencies.get(symbol, "USD")
+                if currency != "USD":
+                    df = data.to_usd(df, currency, self.cfg.lookback_days)
             except Exception as exc:
                 log.warning("Skipping %s: %s", symbol, exc)
                 continue
@@ -51,6 +54,7 @@ class TradingBot:
             return
 
         self._roll_day(prices)
+        self._maybe_dca()
         equity = self.portfolio.equity(prices)
         log.info("Equity: $%.2f | cash $%.2f | %d position(s)",
                  equity, self.portfolio.cash, len(self.portfolio.positions))
@@ -81,6 +85,31 @@ class TradingBot:
             elif sig == SELL and symbol in self.portfolio.positions:
                 pos = self.portfolio.positions[symbol]
                 self.broker.sell(symbol, pos.qty, price)
+
+    def _maybe_dca(self) -> None:
+        """Deposit the weekly DCA amount once on the configured weekday."""
+        dca = self.cfg.dca
+        if not dca.enabled:
+            return
+        today = date.today()
+        if today.weekday() != dca.weekday:
+            return
+        if self.portfolio.meta.get("last_dca_date") == today.isoformat():
+            return
+        amount_usd = dca.amount
+        if dca.currency.upper() != "USD":
+            try:
+                rate = data.fx_rate(f"{dca.currency.upper()}USD=X")
+            except Exception as exc:
+                log.warning("DCA skipped: could not get %s/USD rate (%s)",
+                            dca.currency, exc)
+                return
+            amount_usd = dca.amount * rate
+        self.portfolio.meta["last_dca_date"] = today.isoformat()
+        self.portfolio.deposit(
+            amount_usd, note=f"weekly DCA {dca.amount:g} {dca.currency}")
+        log.info("DCA deposit: $%.2f (%g %s)", amount_usd, dca.amount,
+                 dca.currency)
 
     def _roll_day(self, prices: dict[str, float]) -> None:
         today = date.today()

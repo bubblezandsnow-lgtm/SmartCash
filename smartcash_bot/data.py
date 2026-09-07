@@ -100,6 +100,41 @@ def _fetch_chart_api(symbol: str, lookback_days: int,
     return df
 
 
+def fetch_fx(pair: str, lookback_days: int = 365) -> pd.Series:
+    """Daily FX close series for a Yahoo pair like 'GBPUSD=X' or 'NOKUSD=X'."""
+    return fetch_history(pair, lookback_days, "1d")["Close"]
+
+
+def fx_rate(pair: str) -> float:
+    """Latest FX rate for a Yahoo pair."""
+    return float(fetch_fx(pair, lookback_days=7).iloc[-1])
+
+
+def to_usd(df: pd.DataFrame, currency: str,
+           lookback_days: int = 365) -> pd.DataFrame:
+    """Convert an OHLCV frame quoted in `currency` to USD, per date.
+
+    'GBp' (London pence) is converted to GBP first. Volume is untouched.
+    """
+    if currency.upper() == "USD":
+        return df
+    scale = 1.0
+    cur = currency
+    if currency == "GBp":
+        scale, cur = 0.01, "GBP"
+    rates = fetch_fx(f"{cur.upper()}USD=X", lookback_days)
+    # Align FX to price dates (exchanges have different holidays and
+    # intraday timestamps differ), matching on calendar date.
+    rates.index = rates.index.normalize()
+    rates = rates[~rates.index.duplicated(keep="last")].sort_index()
+    aligned = rates.reindex(df.index.normalize(), method="ffill").bfill()
+    aligned.index = df.index
+    out = df.copy()
+    for col in ("Open", "High", "Low", "Close"):
+        out[col] = out[col] * aligned * scale
+    return out
+
+
 def latest_price(symbol: str) -> float:
     """Best-effort latest trade price for a symbol."""
     try:

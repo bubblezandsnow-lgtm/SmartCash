@@ -47,11 +47,27 @@ class Portfolio:
         self.starting_cash = starting_cash
         self.positions: dict[str, Position] = {}
         self.trades: list[Trade] = []
+        self.meta: dict = {}          # free-form persisted metadata (DCA dates etc.)
         self.state_file = Path(state_file) if state_file else None
         if self.state_file and self.state_file.exists():
             self._load()
 
     # ---- trading -----------------------------------------------------------
+
+    def deposit(self, amount: float, note: str = "deposit") -> None:
+        """Add cash to the account (e.g. a recurring DCA contribution)."""
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self.cash += amount
+        self.meta.setdefault("deposits", []).append(
+            {"timestamp": _now(), "amount": amount, "note": note})
+        self.save()
+
+    @property
+    def total_deposited(self) -> float:
+        """Starting cash plus all later deposits — the true cost basis."""
+        return self.starting_cash + sum(
+            d["amount"] for d in self.meta.get("deposits", []))
 
     def buy(self, symbol: str, qty: float, price: float,
             reason: str = "signal") -> Trade:
@@ -114,6 +130,7 @@ class Portfolio:
             "starting_cash": self.starting_cash,
             "positions": [asdict(p) for p in self.positions.values()],
             "trades": [asdict(t) for t in self.trades],
+            "meta": self.meta,
         }
         self.state_file.write_text(json.dumps(state, indent=2))
 
@@ -125,3 +142,4 @@ class Portfolio:
             p["symbol"]: Position(**p) for p in state.get("positions", [])
         }
         self.trades = [Trade(**t) for t in state.get("trades", [])]
+        self.meta = state.get("meta", {})

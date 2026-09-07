@@ -33,6 +33,26 @@ strategies, risk management, a backtester, and paper trading out of the box.
 - **Optional Alpaca broker** — set `broker: alpaca` plus `ALPACA_KEY_ID`
   and `ALPACA_SECRET_KEY` environment variables to route orders to Alpaca
   (their paper endpoint by default).
+- **Multi-currency support** — non-USD listings (e.g. `WISE.L` in London
+  pence, `000660.KS` in Korean won) are converted to USD per-date via a
+  `currencies:` map in the config, so one portfolio can hold global stocks.
+- **Fractional shares & weekly DCA** — `allow_fractional: true` sizes
+  positions in fractional shares (Trading 212-style), and a `dca:` section
+  deposits a recurring amount (in any currency) on a chosen weekday.
+
+### The Harry Pie sandbox
+
+`harry_pie.yaml` + `harry_pie_state.json` are a live paper-trading sandbox
+mirroring a real 16-stock Trading 212 pie (~495 NOK), including its
+500 NOK Monday DCA. Interact with it via:
+
+```bash
+python -m smartcash_bot -c harry_pie.yaml status   # current P&L
+python -m smartcash_bot -c harry_pie.yaml once     # one evaluation cycle
+python -m smartcash_bot -c harry_pie.yaml backtest # strategy vs. history
+```
+
+`scripts/seed_harry_pie.py` re-seeds the state from the recorded holdings.
 
 ### Quick start
 

@@ -47,3 +47,19 @@ def test_state_persistence(tmp_path):
     assert p2.cash == 4_000
     assert p2.positions["NVDA"].qty == 5
     assert len(p2.trades) == 1
+
+
+def test_deposit_and_total_deposited(tmp_path):
+    state = tmp_path / "state.json"
+    p = Portfolio(starting_cash=100, state_file=state)
+    p.deposit(50, note="weekly DCA")
+    assert p.cash == 150
+    assert p.total_deposited == 150
+
+    p2 = Portfolio(starting_cash=100, state_file=state)
+    assert p2.cash == 150
+    assert p2.total_deposited == 150
+    assert p2.meta["deposits"][0]["note"] == "weekly DCA"
+
+    with pytest.raises(ValueError):
+        p.deposit(-5)

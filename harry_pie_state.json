@@ -1,0 +1,112 @@
+{
+  "cash": 0.0,
+  "starting_cash": 53.86,
+  "positions": [
+    {
+      "symbol": "BABA",
+      "qty": 0.031488,
+      "avg_price": 119.7547,
+      "opened_at": "2026-09-07T17:12:32+00:00"
+    },
+    {
+      "symbol": "LKNCY",
+      "qty": 0.104386,
+      "avg_price": 36.1212,
+      "opened_at": "2026-09-07T17:12:45+00:00"
+    },
+    {
+      "symbol": "MPNGY",
+      "qty": 0.186709,
+      "avg_price": 20.1953,
+      "opened_at": "2026-09-07T17:12:59+00:00"
+    },
+    {
+      "symbol": "NVO",
+      "qty": 0.081981,
+      "avg_price": 45.9929,
+      "opened_at": "2026-09-07T17:13:12+00:00"
+    },
+    {
+      "symbol": "RHHBY",
+      "qty": 0.067654,
+      "avg_price": 55.7336,
+      "opened_at": "2026-09-07T17:13:25+00:00"
+    },
+    {
+      "symbol": "SE",
+      "qty": 0.031542,
+      "avg_price": 119.5499,
+      "opened_at": "2026-09-07T17:13:38+00:00"
+    },
+    {
+      "symbol": "000660.KS",
+      "qty": 0.003338,
+      "avg_price": 1129.5134,
+      "opened_at": "2026-09-07T17:14:04+00:00"
+    },
+    {
+      "symbol": "SPOT",
+      "qty": 0.006932,
+      "avg_price": 544.0076,
+      "opened_at": "2026-09-07T17:14:17+00:00"
+    },
+    {
+      "symbol": "WISE.L",
+      "qty": 0.290102,
+      "avg_price": 12.9973,
+      "opened_at": "2026-09-07T17:14:43+00:00"
+    },
+    {
+      "symbol": "BUD",
+      "qty": 0.040134,
+      "avg_price": 80.511,
+      "opened_at": "2026-09-07T17:14:56+00:00"
+    },
+    {
+      "symbol": "BTI",
+      "qty": 0.057151,
+      "avg_price": 56.5373,
+      "opened_at": "2026-09-07T17:15:09+00:00"
+    },
+    {
+      "symbol": "HEINY",
+      "qty": 0.076393,
+      "avg_price": 42.2977,
+      "opened_at": "2026-09-07T17:15:22+00:00"
+    },
+    {
+      "symbol": "JAPAY",
+      "qty": 0.147256,
+      "avg_price": 21.9421,
+      "opened_at": "2026-09-07T17:15:35+00:00"
+    },
+    {
+      "symbol": "PROSY",
+      "qty": 0.359088,
+      "avg_price": 8.9982,
+      "opened_at": "2026-09-07T17:15:48+00:00"
+    },
+    {
+      "symbol": "ABEV",
+      "qty": 0.932771,
+      "avg_price": 2.8869,
+      "opened_at": "2026-09-07T17:16:02+00:00"
+    },
+    {
+      "symbol": "KGC",
+      "qty": 0.034076,
+      "avg_price": 31.5967,
+      "opened_at": "2026-09-07T17:16:15+00:00"
+    }
+  ],
+  "trades": [],
+  "meta": {
+    "last_dca_date": "2026-09-07",
+    "seeded": {
+      "date": "2026-09-07",
+      "source": "Trading 212 'Harry Pie' screenshots",
+      "nok_usd_rate": 0.10788847506046295,
+      "total_value_nok": 495.24
+    }
+  }
+}

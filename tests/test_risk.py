@@ -43,3 +43,18 @@ def test_daily_loss_circuit_breaker():
     rm = make_rm(max_daily_loss_pct=0.03)
     assert rm.daily_loss_exceeded(100_000, 96_000)
     assert not rm.daily_loss_exceeded(100_000, 98_000)
+
+
+def test_fractional_position_sizing():
+    rm = make_rm(max_position_pct=0.10, allow_fractional=True)
+    p = Portfolio(starting_cash=50)  # tiny account, expensive stock
+    qty = rm.position_size(p, price=500, prices={})
+    assert 0 < qty < 1
+    assert qty * 500 <= 5.0 + 1e-6  # 10% of $50
+
+
+def test_min_order_value_blocks_dust():
+    rm = make_rm(max_position_pct=0.10, allow_fractional=True,
+                 min_order_value=10.0)
+    p = Portfolio(starting_cash=50)
+    assert rm.position_size(p, price=500, prices={}) == 0

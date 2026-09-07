@@ -1,0 +1,53 @@
+# Sandbox config mirroring the "Harry Pie" Trading 212 portfolio.
+# All prices are tracked in USD; non-USD listings are converted per-date.
+# Run with:  python -m smartcash_bot -c harry_pie.yaml <command>
+
+symbols:
+  - BABA        # Alibaba
+  - LKNCY       # Luckin Coffee (OTC ADR)
+  - MPNGY       # Meituan (OTC ADR)
+  - NVO         # Novo Nordisk ADR
+  - RHHBY       # Roche ADR
+  - SE          # Sea Ltd
+  - 000660.KS   # SK hynix (Seoul, KRW)
+  - SPOT        # Spotify
+  - WISE.L      # Wise (London, GBp)
+  - BUD         # AB InBev ADR
+  - BTI         # British American Tobacco ADR
+  - HEINY       # Heineken ADR
+  - JAPAY       # Japan Tobacco ADR
+  - PROSY       # Prosus ADR
+  - ABEV        # Ambev ADR
+  - KGC         # Kinross Gold
+
+currencies:
+  000660.KS: KRW
+  WISE.L: GBp
+
+interval: 1d
+lookback_days: 365
+starting_cash: 0        # seeded from real holdings instead
+poll_seconds: 3600
+broker: paper
+state_file: harry_pie_state.json
+
+strategy:
+  name: sma_crossover
+  params:
+    fast: 20
+    slow: 50
+
+risk:
+  max_position_pct: 0.10
+  max_positions: 20         # portfolio already holds 16 names
+  stop_loss_pct: 0.10       # wider stop: small positions + volatile names
+  take_profit_pct: 0.25
+  max_daily_loss_pct: 0.05
+  allow_fractional: true    # Trading 212-style fractional shares
+  min_order_value: 1.0
+
+dca:
+  enabled: true
+  amount: 500
+  currency: NOK
+  weekday: 0    # Monday, matching the real 500 NOK weekly buy
