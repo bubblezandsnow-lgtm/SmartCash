@@ -19,7 +19,11 @@ from smartcash_bot import data
 from smartcash_bot.config import load_config
 from smartcash_bot.portfolio import Portfolio, Position
 
-# (symbol, market value in NOK, unrealized P/L % as shown in the app)
+# The actual pie total; per-holding values below only set the weights and
+# are rescaled proportionally so the seeded portfolio sums to this.
+TARGET_TOTAL_NOK = 2700.0
+
+# (symbol, relative value in NOK, unrealized P/L % as shown in the app)
 HOLDINGS = [
     ("BABA",      33.05, -5.44),   # Alibaba
     ("LKNCY",     33.68, -3.63),   # Luckin Coffee
@@ -49,9 +53,13 @@ def main() -> int:
     nok_usd = data.fx_rate("NOKUSD=X")
     print(f"NOK/USD rate: {nok_usd:.4f}")
 
+    scale = TARGET_TOTAL_NOK / sum(h[1] for h in HOLDINGS)
+    print(f"Scaling holdings x{scale:.4f} to {TARGET_TOTAL_NOK:g} NOK total")
+
     portfolio = Portfolio(starting_cash=0.0, state_file=state_path)
     total_usd = 0.0
-    for symbol, value_nok, pl_pct in HOLDINGS:
+    for symbol, raw_value_nok, pl_pct in HOLDINGS:
+        value_nok = raw_value_nok * scale
         df = data.fetch_history(symbol, lookback_days=14, interval="1d")
         currency = cfg.currencies.get(symbol, "USD")
         if currency != "USD":
@@ -72,10 +80,10 @@ def main() -> int:
         "date": date.today().isoformat(),
         "source": "Trading 212 'Harry Pie' screenshots",
         "nok_usd_rate": nok_usd,
-        "total_value_nok": round(sum(h[1] for h in HOLDINGS), 2),
+        "total_value_nok": TARGET_TOTAL_NOK,
     }
     # Deposits so far ≈ current value minus unrealized P/L.
-    invested = sum(v / (1 + p / 100) for _, v, p in HOLDINGS)
+    invested = sum(v * scale / (1 + p / 100) for _, v, p in HOLDINGS)
     portfolio.starting_cash = round(invested * nok_usd, 2)
     portfolio.save()
     print(f"\nSeeded {len(HOLDINGS)} positions, ${total_usd:.2f} "
