@@ -1,0 +1,28 @@
+# SmartCash trading bot configuration
+
+symbols:
+  - AAPL
+  - MSFT
+  - GOOGL
+  - AMZN
+  - NVDA
+
+interval: 1d          # bar size: 1d, 1h, 15m ...
+lookback_days: 365    # history window fetched for indicators
+starting_cash: 100000
+poll_seconds: 300     # sleep between live cycles
+broker: paper         # "paper" (simulated) or "alpaca" (needs env keys)
+state_file: portfolio_state.json
+
+strategy:
+  name: sma_crossover   # sma_crossover | rsi_reversion | macd_momentum | bollinger
+  params:
+    fast: 20
+    slow: 50
+
+risk:
+  max_position_pct: 0.10    # max 10% of equity per position
+  max_positions: 8
+  stop_loss_pct: 0.05       # sell if down 5% from entry
+  take_profit_pct: 0.15     # sell if up 15% from entry
+  max_daily_loss_pct: 0.03  # stop opening positions after a 3% daily drawdown
